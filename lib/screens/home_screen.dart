@@ -1,51 +1,73 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../screens/doctor_details_screen.dart';
-
 import '../widgets/header_widget.dart';
 import '../widgets/search_bar_widget.dart';
 import '../widgets/speciality_card.dart';
 import '../widgets/doctor_card.dart';
 import '../widgets/doctor_info_widget.dart';
+import '../controllers/home_controller.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final HomeController controller = Get.put(HomeController());
+
     return Scaffold(
       backgroundColor: const Color(0xFFF9FAFB),
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const HeaderWidget(),
-                const SizedBox(height: 20),
-                const SearchBarWidget(),
-                const SizedBox(height: 20),
-                _buildQuickActions(context),
-                const SizedBox(height: 30),
-                _buildSpecialities(),
-                const SizedBox(height: 30),
-                _buildSpecialists(context),
-              ],
-            ),
-          ),
+        child: Obx(
+              () {
+            if (controller.isLoading.value) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            if (controller.error.value != null) {
+              return Center(
+                child: Text('Error: ${controller.error.value}'),
+              );
+            }
+
+            final feed = controller.medicineFeed.value;
+            if (feed == null) {
+              return const Center(child: Text('No data available'));
+            }
+
+            return SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const HeaderWidget(),
+                    const SizedBox(height: 20),
+                    const SearchBarWidget(),
+                    const SizedBox(height: 20),
+                    _buildQuickActions(context, feed.actions),
+                    const SizedBox(height: 30),
+                    _buildSpecialities(feed.specialities),
+                    const SizedBox(height: 30),
+                    _buildSpecialists(context, feed.specialists),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildQuickActions(BuildContext context) {
+  Widget _buildQuickActions(BuildContext context, List actions) {
     final w = MediaQuery.of(context).size.width;
-    final horizontalPadding = 20.0; // din Padding(all: 20)
+    final horizontalPadding = 20.0;
     final spacing = 12.0;
     final avail = w - horizontalPadding * 2;
 
-    final cardW2 = (avail - spacing) / 2;      // 2 pe primul rând
-    final cardW3 = (avail - spacing * 2) / 3;  // 3 pe al doilea rând
+    final cardW2 = (avail - spacing) / 2;
+    final cardW3 = (avail - spacing * 2) / 3;
 
     return Column(
       children: [
@@ -53,12 +75,12 @@ class HomeScreen extends StatelessWidget {
           children: [
             SizedBox(
               width: cardW2,
-              child: _buildActionCard('Book Appointment', 'book.png', 120),
+              child: _buildActionCard(actions[0].title, actions[0].image, 120),
             ),
             const SizedBox(width: 12),
             SizedBox(
               width: cardW2,
-              child: _buildActionCard('Instant Video Consult', 'instant_video_consulting.png', 120),
+              child: _buildActionCard(actions[1].title, actions[1].image, 120),
             ),
           ],
         ),
@@ -67,17 +89,17 @@ class HomeScreen extends StatelessWidget {
           children: [
             SizedBox(
               width: cardW3,
-              child: _buildActionCard('Medicines', 'medicine.png', 100),
+              child: _buildActionCard(actions[2].title, actions[2].image, 100),
             ),
             const SizedBox(width: 12),
             SizedBox(
               width: cardW3,
-              child: _buildActionCard('Lab Tests', 'lab_tests.png', 100),
+              child: _buildActionCard(actions[3].title, actions[3].image, 100),
             ),
             const SizedBox(width: 12),
             SizedBox(
               width: cardW3,
-              child: _buildActionCard('Emergency', 'emergency.png', 100),
+              child: _buildActionCard(actions[4].title, actions[4].image, 100),
             ),
           ],
         ),
@@ -85,7 +107,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActionCard(String title, String imagePath, double imageHeight) {
+  Widget _buildActionCard(String title, String imageUrl, double imageHeight) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -107,9 +129,15 @@ class HomeScreen extends StatelessWidget {
             child: SizedBox(
               height: imageHeight,
               width: double.infinity,
-              child: Image.asset(
-                'assets/images/$imagePath',
+              child: Image.network(
+                imageUrl,
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: Colors.grey.shade200,
+                    child: const Icon(Icons.image_not_supported),
+                  );
+                },
               ),
             ),
           ),
@@ -129,11 +157,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-
-
-
-
-  Widget _buildSpecialities() {
+  Widget _buildSpecialities(List specialities) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -145,21 +169,19 @@ class HomeScreen extends StatelessWidget {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
-            children: const [
-              SpecialityCard(icon: Icons.remove_red_eye_outlined, label: 'Eye Specialist'),
-              SpecialityCard(icon: Icons.medical_services_outlined, label: 'Dentist'),
-              SpecialityCard(icon: Icons.favorite_border, label: 'Cardiologist'),
-              SpecialityCard(icon: Icons.air, label: 'Pulmonologist'),
-              SpecialityCard(icon: Icons.person_outline, label: 'Physiotherapy'),
-            ],
+            children: specialities
+                .map((spec) => Padding(
+              padding: const EdgeInsets.only(right: 12.0),
+              child: SpecialityCard(speciality: spec),
+            ))
+                .toList(),
           ),
         ),
       ],
     );
   }
 
-
-  Widget _buildSpecialists(BuildContext context) {
+  Widget _buildSpecialists(BuildContext context, List specialists) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -181,28 +203,22 @@ class HomeScreen extends StatelessWidget {
           children: [
             Expanded(
               child: DoctorCard(
-                imagePath: 'assets/images/doctor1.png',
-                name: 'Dr. Arman Reza',
-                speciality: 'General Practitioner',
+                imagePath: specialists[0].image,
+                name: specialists[0].name,
+                speciality: specialists[0].speciality,
                 onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => DoctorDetailsScreen()),
-                  );
+                  Get.to(() => const DoctorDetailsScreen());
                 },
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: DoctorCard(
-                imagePath: 'assets/images/doctor2.png',
-                name: 'Dr. Rakib Hasan',
-                speciality: 'General Practitioner',
+                imagePath: specialists[1].image,
+                name: specialists[1].name,
+                speciality: specialists[1].speciality,
                 onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => DoctorDetailsScreen()),
-                  );
+                  Get.to(() => const DoctorDetailsScreen());
                 },
               ),
             ),

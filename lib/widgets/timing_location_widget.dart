@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../controllers/doctor_controller.dart';
 
 class TimingLocationWidget extends StatelessWidget {
   const TimingLocationWidget({super.key});
@@ -15,35 +17,38 @@ class TimingLocationWidget extends StatelessWidget {
     );
   }
 
-  // ---------------- TIMING ----------------
   Widget _buildTiming() {
-    final timings = [
-      {'day': 'Monday', 'time': '09:00 AM - 05:00 PM'},
-      {'day': 'Tuesday', 'time': '09:00 AM - 05:00 PM'},
-      {'day': 'Wednesday', 'time': '09:00 AM - 05:00 PM'},
-      {'day': 'Thursday', 'time': '09:00 AM - 05:00 PM'},
-    ];
+    final DoctorController controller = Get.find<DoctorController>();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Timing',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: timings.map((t) {
-              return Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: _buildTimingCard(t['day']!, t['time']!),
-              );
-            }).toList(),
-          ),
-        ),
-      ],
+    return Obx(
+          () {
+        final timings = controller.doctorDetails.value?.timing ?? [];
+        if (timings.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Timing',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: timings.map((t) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: _buildTimingCard(t.day, t.time),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -69,7 +74,10 @@ class TimingLocationWidget extends StatelessWidget {
           Text(
             day,
             style: const TextStyle(
-                fontWeight: FontWeight.bold, fontSize: 14, color: Colors.black87),
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: Colors.black87,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -81,34 +89,38 @@ class TimingLocationWidget extends StatelessWidget {
     );
   }
 
-  // ---------------- LOCATION ----------------
   Widget _buildLocation() {
-    final locations = [
-      {'area': 'Shahbag', 'hospital': 'BSSMU - Bangabandhu Medical'},
-      {'area': 'Boshundhora', 'hospital': 'Evercare Hospital Ltd'},
-      {'area': 'Banani', 'hospital': 'Green Life Clinic'},
-    ];
+    final DoctorController controller = Get.find<DoctorController>();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Location',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: locations.map((loc) {
-              return Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: _buildLocationCard(loc['area']!, loc['hospital']!),
-              );
-            }).toList(),
-          ),
-        ),
-      ],
+    return Obx(
+          () {
+        final locations = controller.doctorDetails.value?.locations ?? [];
+        if (locations.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Location',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: locations.map((loc) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: _buildLocationCard(loc.area, loc.hospital),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -134,7 +146,10 @@ class TimingLocationWidget extends StatelessWidget {
           Text(
             area,
             style: const TextStyle(
-                fontWeight: FontWeight.bold, fontSize: 14, color: Colors.black87),
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: Colors.black87,
+            ),
           ),
           const SizedBox(height: 6),
           Text(

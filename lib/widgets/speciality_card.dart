@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
+import '../models/models.dart';
 
 class SpecialityCard extends StatelessWidget {
-  final IconData icon;
-  final String label;
+  final Speciality speciality;
   final bool isSmall;
 
   const SpecialityCard({
     super.key,
-    required this.icon,
-    required this.label,
+    required this.speciality,
     this.isSmall = false,
   });
 
@@ -31,9 +30,19 @@ class SpecialityCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 36, color: const Color(0xFF009688)),
+            SizedBox(
+              height: 36,
+              width: 36,
+              child: Image.network(
+                speciality.icon,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) {
+                  return const Icon(Icons.medical_services, size: 36, color: Color(0xFF009688));
+                },
+              ),
+            ),
             const SizedBox(height: 8),
-            Text(label, style: const TextStyle(fontSize: 13, color: Color(0xFF37474F))),
+            Text(speciality.name, style: const TextStyle(fontSize: 13, color: Color(0xFF37474F))),
           ],
         ),
       );
@@ -48,16 +57,25 @@ class SpecialityCard extends StatelessWidget {
             color: Color(0xFFE0F2F1),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: 32, color: const Color(0xFF009688)),
+          child: Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Image.network(
+              speciality.icon,
+              fit: BoxFit.contain,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(Icons.medical_services, size: 32, color: Color(0xFF009688));
+              },
+            ),
+          ),
         ),
         const SizedBox(height: 8),
         SizedBox(
-          width: 100, // increased from 80 → avoids text wrapping
+          width: 100,
           child: Text(
-            label,
+            speciality.name,
             textAlign: TextAlign.center,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis, // prevents breaking to new line
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 12, color: Color(0xFF37474F), fontWeight: FontWeight.bold),
           ),
         ),

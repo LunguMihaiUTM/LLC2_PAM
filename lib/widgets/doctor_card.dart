@@ -35,7 +35,18 @@ class DoctorCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-              child: Image.asset(imagePath, height: 180, fit: BoxFit.cover),
+              child: Image.network(
+                imagePath,
+                height: 180,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 180,
+                    color: Colors.grey.shade200,
+                    child: const Icon(Icons.image_not_supported),
+                  );
+                },
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(12.0),

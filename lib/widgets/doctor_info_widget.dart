@@ -1,71 +1,83 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../controllers/doctor_controller.dart';
 
 class DoctorInfoWidget extends StatelessWidget {
   const DoctorInfoWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const CircleAvatar(
-              radius: 45,
-              backgroundImage: AssetImage('assets/images/emma.png'),
-              backgroundColor: Colors.transparent,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    'Dr. Emma Kathrin',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'Cardiologist',
-                    style: TextStyle(fontSize: 16, color: Color(0xFF009688)),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    'MBBS',
-                    style: TextStyle(fontSize: 13, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
+    final DoctorController controller = Get.find<DoctorController>();
 
-        // --- Rating / Years / Patients row ---
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Obx(
+          () {
+        final doctor = controller.doctorDetails.value?.doctor;
+        if (doctor == null) {
+          return const SizedBox.shrink();
+        }
+
+        return Column(
           children: [
-            _buildStatColumn(
-              icon: Icons.star,
-              value: '4.3',
-              label: 'Rating & Review',
-              color: Color(0xFFFFBA55)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 45,
+                  backgroundImage: NetworkImage(doctor.profileImage),
+                  backgroundColor: Colors.grey.shade200,
+                  onBackgroundImageError: (exception, stackTrace) {},
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        doctor.name,
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        doctor.speciality,
+                        style: const TextStyle(fontSize: 16, color: Color(0xFF009688)),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        doctor.qualification,
+                        style: const TextStyle(fontSize: 13, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            _verticalDivider(),
-            _buildStatColumn(
-              icon: Icons.work_outline,
-              value: '14',
-              label: 'Years of work',
-            ),
-            _verticalDivider(),
-            _buildStatColumn(
-              icon: Icons.people_outline,
-              value: '125',
-              label: 'No. of patients',
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildStatColumn(
+                  icon: Icons.star,
+                  value: doctor.rating.toString(),
+                  label: 'Rating & Review',
+                  color: const Color(0xFFFFBA55),
+                ),
+                _verticalDivider(),
+                _buildStatColumn(
+                  icon: Icons.work_outline,
+                  value: doctor.yearsOfExperience.toString(),
+                  label: 'Years of work',
+                ),
+                _verticalDivider(),
+                _buildStatColumn(
+                  icon: Icons.people_outline,
+                  value: doctor.patientsTreated.toString(),
+                  label: 'No. of patients',
+                ),
+              ],
             ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 
@@ -73,7 +85,7 @@ class DoctorInfoWidget extends StatelessWidget {
     required IconData icon,
     required String value,
     required String label,
-    Color color = const Color(0xFF009688), // default teal
+    Color color = const Color(0xFF009688),
   }) {
     return Expanded(
       child: Column(
@@ -85,8 +97,7 @@ class DoctorInfoWidget extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 value,
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, fontSize: 14),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
             ],
           ),
