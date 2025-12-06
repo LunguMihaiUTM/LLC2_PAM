@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../models/models.dart';
+import '../../domain/entities/all_entities.dart';
 
 class SpecialityCard extends StatelessWidget {
-  final Speciality speciality;
+  final SpecialityEntity speciality;
   final bool isSmall;
 
   const SpecialityCard({
@@ -37,12 +37,15 @@ class SpecialityCard extends StatelessWidget {
                 speciality.icon,
                 fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
-                  return const Icon(Icons.medical_services, size: 36, color: Color(0xFF009688));
+                  return const Icon(Icons.medical_services,
+                      size: 36, color: Color(0xFF009688));
                 },
               ),
             ),
             const SizedBox(height: 8),
-            Text(speciality.name, style: const TextStyle(fontSize: 13, color: Color(0xFF37474F))),
+            Text(speciality.name,
+                style:
+                const TextStyle(fontSize: 13, color: Color(0xFF37474F))),
           ],
         ),
       );
@@ -63,7 +66,8 @@ class SpecialityCard extends StatelessWidget {
               speciality.icon,
               fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) {
-                return const Icon(Icons.medical_services, size: 32, color: Color(0xFF009688));
+                return const Icon(Icons.medical_services,
+                    size: 32, color: Color(0xFF009688));
               },
             ),
           ),
@@ -76,7 +80,10 @@ class SpecialityCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF37474F), fontWeight: FontWeight.bold),
+            style: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF37474F),
+                fontWeight: FontWeight.bold),
           ),
         ),
       ],

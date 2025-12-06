@@ -1,15 +1,18 @@
 import 'package:get/get.dart';
-import 'package:flutter/services.dart';
-import 'dart:convert';
-import '../models/models.dart';
+import '../../domain/entities/all_entities.dart';
+import '../../domain/usecases/usecases.dart';
 
 class HomeController extends GetxController {
+  final GetMedicineFeedUseCase getMedicineFeedUseCase;
+
+  HomeController({required this.getMedicineFeedUseCase});
+
   final isLoading = true.obs;
-  final medicineFeed = Rxn<MedicineFeed>();
+  final medicineFeed = Rxn<MedicineFeedEntity>();
   final error = Rxn<String>();
 
   final searchQuery = ''.obs;
-  final filteredSpecialists = <Specialist>[].obs;
+  final filteredSpecialists = <SpecialistEntity>[].obs;
 
   @override
   void onInit() {
@@ -23,14 +26,20 @@ class HomeController extends GetxController {
       isLoading.value = true;
       error.value = null;
 
-      final String response =
-      await rootBundle.loadString('assets/data/medicine_feed.json');
-      final data = await json.decode(response);
+      final result = await getMedicineFeedUseCase();
 
-      medicineFeed.value = MedicineFeed.fromJson(data);
-      filteredSpecialists.value = medicineFeed.value?.specialists ?? [];
+      result.fold(
+            (failure) {
+          error.value = failure.message;
+          print('Error loading medicine feed: ${failure.message}');
+        },
+            (feed) {
+          medicineFeed.value = feed;
+          filteredSpecialists.value = feed.specialists;
+        },
+      );
     } catch (e) {
-      error.value = 'Failed to load data: $e';
+      error.value = 'Unexpected error: $e';
       print('Error loading medicine feed: $e');
     } finally {
       isLoading.value = false;
